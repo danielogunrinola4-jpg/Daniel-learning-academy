@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daniel Learning Academy</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #102b55;
+    color: white;
+    padding: 25px;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+}
+
+nav {
+    background: #173e70;
+    padding: 12px;
+    text-align: center;
+}
+
+nav button {
+    background: white;
+    color: #173e70;
+    border: none;
+    padding: 11px 18px;
+    margin: 4px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    margin: 15px 0;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px #00000010;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    margin: 10px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+button.action {
+    background: #1265c5;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 5px;
+}
+
+button.action:hover {
+    background: #0b478e;
+}
+
+.subject-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+    gap: 15px;
+}
+
+.subject {
+    background: #eaf2ff;
+    padding: 22px;
+    border-radius: 9px;
+    cursor: pointer;
+    border-left: 5px solid #1265c5;
+}
+
+.subject:hover {
+    background: #d7e8ff;
+}
+
+.topic {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.topic button {
+    float: right;
+}
+
+.lesson {
+    line-height: 1.9;
+    font-size: 16px;
+}
+
+.question {
+    background: #f8fafc;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 8px;
+}
+
+.question label {
+    display: block;
+    margin: 10px 0;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none;
+}
+
+footer {
+    background: #102b55;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    margin-top: 40px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>DANIEL LEARNING ACADEMY</h1>
+<p>Knowledge Today, Success Tomorrow</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('subjects')">Subjects</button>
+<button onclick="showPage('dashboard')">My Progress</button>
+</nav>
+
+<div class="container">
+
+<section id="home">
+
+<div class="card">
+<h2>Welcome to Daniel Learning Academy</h2>
+<p>Learn, practise and test your knowledge with our online learning platform.</p>
+
+<h3>Student Registration</h3>
+
+<input id="studentName" placeholder="Enter your full name">
+
+<input id="studentID" placeholder="Enter your student ID">
+
+<button class="action" onclick="registerStudent()">Register / Continue Learning</button>
+
+<p id="welcome"></p>
+</div>
+
+<div class="card">
+<h2>What You Can Do Here</h2>
+<ul>
+<li>Study different subjects.</li>
+<li>Read detailed lessons.</li>
+<li>Practise mathematical calculations.</li>
+<li>Take examinations after every topic.</li>
+<li>Check your examination scores.</li>
+<li>Track your learning progress.</li>
+</ul>
+</div>
+
+</section>
+
+<section id="subjects" class="hidden">
+
+<div class="card">
+<h2>Available Subjects</h2>
+<p>Select a subject to access its topics and lessons.</p>
+
+<div class="subject-grid" id="subjectGrid"></div>
+</div>
+
+</section>
+
+<section id="topics" class="hidden">
+
+<div class="card">
+<button class="action" onclick="showPage('subjects')">← Back to Subjects</button>
+<h2 id="subjectTitle"></h2>
+<div id="topicList"></div>
+</div>
+
+</section>
+
+<section id="learning" class="hidden">
+
+<div class="card">
+
+<button class="action" onclick="backToTopics()">← Back to Topics</button>
+
+<h2 id="lessonTitle"></h2>
+
+<div class="lesson" id="lessonContent"></div>
+
+<button class="action" onclick="startExam()">TAKE TOPIC EXAMINATION</button>
+
+</div>
+
+</section>
+
+<section id="examination" class="hidden">
+
+<div class="card">
+
+<button class="action" onclick="backToLesson()">← Back to Lesson</button>
+
+<h2 id="examTitle"></h2>
+
+<p>Answer all questions. Select one answer for each question.</p>
+
+<form id="examForm"></form>
+
+<button class="action" onclick="submitExam()">SUBMIT EXAMINATION</button>
+
+<div id="examResult"></div>
+
+</div>
+
+</section>
+
+<section id="dashboard" class="hidden">
+
+<div class="card">
+
+<h2>Student Dashboard</h2>
+
+<p id="studentDetails">Please register first.</p>
+
+<h3>Completed Topics</h3>
+
+<p id="completedCount">0</p>
+
+<h3>Examination Results</h3>
+
+<div id="resultHistory"></div>
+
+</div>
+
+</section>
+
+</div>
+
+<footer>
+<p>Daniel Learning Academy © 2026</p>
+<p>Learning is the key to success.</p>
+</footer>
+
+<script>
+
+let student = JSON.parse(localStorage.getItem("student")) || null;
+
+let completed = JSON.parse(localStorage.getItem("completed")) || [];
+
+let results = JSON.parse(localStorage.getItem("results")) || [];
+
+let currentSubject = "";
+let currentTopic = "";
+let currentQuestions = [];
+
+const subjects = {
+
+"Mathematics": [
+"Whole Numbers",
+"Place Value",
+"Addition",
+"Subtraction",
+"Multiplication",
+"Division",
+"Fractions",
+"Decimals",
+"Percentages",
+"Ratio and Proportion",
+"Simple Interest",
+"Compound Interest",
+"Algebra",
+"Linear Equations",
+"Simultaneous Equations",
+"Geometry",
+"Angles",
+"Perimeter",
+"Area",
+"Volume",
+"Statistics",
+"Probability",
+"Indices",
+"Standard Form",
+"Trigonometry"
+],
+
+"English Language": [
+"Parts of Speech",
+"Nouns",
+"Pronouns",
+"Verbs",
+"Adjectives",
+"Adverbs",
+"Prepositions",
+"Conjunctions",
+"Sentence Construction",
+"Types of Sentences",
+"Comprehension",
+"Vocabulary",
+"Synonyms",
+"Antonyms",
+"Active and Passive Voice",
+"Direct and Indirect Speech",
+"Essay Writing",
+"Letter Writing",
+"Summary Writing",
+"Punctuation"
+],
+
+"Computer Studies": [
+"Introduction to Computers",
+"History of Computers",
+"Types of Computers",
+"Computer Hardware",
+"Computer Software",
+"Input Devices",
+"Output Devices",
+"Storage Devices",
+"Operating Systems",
+"Microsoft Word",
+"Microsoft Excel",
+"Microsoft PowerPoint",
+"Internet",
+"Email",
+"Computer Networks",
+"Cybersecurity",
+"Programming",
+"HTML",
+"CSS",
+"Artificial Intelligence"
+],
+
+"General Science": [
+"Living Things",
+"Non-Living Things",
+"Plants",
+"Animals",
+"Human Body",
+"Nutrition",
+"Digestion",
+"Respiration",
+"Circulatory System",
+"Reproduction",
+"Force",
+"Energy",
+"Heat",
+"Light",
+"Sound",
+"Electricity",
+"Magnetism",
+"Water Cycle",
+"Environment",
+"Solar System"
+],
+
+"Civic Education": [
+"Meaning of Civic Education",
+"Human Rights",
+"Responsibilities of Citizens",
+"Democracy",
+"Constitution",
+"Rule of Law",
+"National Identity",
+"National Symbols",
+"Leadership",
+"Citizenship",
+"National Values",
+"Honesty",
+"Discipline",
+"Tolerance",
+"Drug Abuse",
+"Human Trafficking",
+"Corruption",
+"Peaceful Coexistence",
+"Election",
+"Community Development"
+],
+
+"General Knowledge": [
+"World Geography",
+"Countries and Capitals",
+"African Countries",
+"Nigerian History",
+"Nigerian States",
+"World History",
+"Famous Personalities",
+"Science Discoveries",
+"Technology",
+"Sports",
+"International Organisations",
+"United Nations",
+"ECOWAS",
+"African Union",
+"World Religions",
+"Natural Resources",
+"Environmental Issues",
+"Current Affairs",
+"Culture and Traditions",
+"Important Inventions"
+]
+
+};
+
+function showPage(page) {
+
+document.querySelectorAll(".container > section").forEach(s => {
+s.classList.add("hidden");
+});
+
+document.getElementById(page).classList.remove("hidden");
+
+}
+
+function registerStudent() {
+
+let name = document.getElementById("studentName").value.trim();
+
+let id = document.getElementById("studentID").value.trim();
+
+if(!name || !id) {
+alert("Please enter your name and student ID.");
+return;
+}
+
+student = {name,id};
+
+localStorage.setItem("student",JSON.stringify(student));
+
+document.getElementById("welcome").innerHTML =
+"Welcome, " + name + "! Your registration was successful.";
+
+updateDashboard();
+
+showPage("subjects");
+
+}
+
+if(student) {
+
+document.getElementById("welcome").innerHTML =
+"Welcome back, " + student.name;
+
+}
+
+function loadSubjects() {
+
+let grid = document.getElementById("subjectGrid");
+
+grid.innerHTML = "";
+
+Object.keys(subjects).forEach(subject => {
+
+grid.innerHTML += `
+<div class="subject" onclick="openSubject('${subject}')">
+<h3>${subject}</h3>
+<p>${subjects[subject].length} topics available</p>
+</div>
+`;
+
+});
+
+}
+
+function openSubject(subject) {
+
+if(!student) {
+alert("Please register before learning.");
+showPage("home");
+return;
+}
+
+currentSubject = subject;
+
+document.getElementById("subjectTitle").innerText = subject;
+
+let list = document.getElementById("topicList");
+
+list.innerHTML = "";
+
+subjects[subject].forEach((topic,index) => {
+
+let key = subject + "|" + topic;
+
+let done = completed.includes(key);
+
+list.innerHTML += `
+<div class="topic">
+<strong>${index+1}. ${topic}</strong>
+<span>${done ? " ✓ Completed" : " Not completed"}</span>
+<button class="action" onclick="openLesson('${topic.replace(/'/g,"\\'")}')">
+Study Topic
+</button>
+<div style="clear:both"></div>
+</div>
+`;
+
+});
+
+showPage("topics");
+
+}
+
+function openLesson(topic) {
+
+currentTopic = topic;
+
+document.getElementById("lessonTitle").innerText = topic;
+
+document.getElementById("lessonContent").innerHTML =
+getLesson(currentSubject,topic);
+
+showPage("learning");
+
+}
+
+function getLesson(subject,topic) {
+
+if(subject === "Mathematics") {
+
+return mathLesson(topic);
+
+}
+
+return `
+<h3>Introduction to ${topic}</h3>
+
+<p>
+${topic} is an important area of ${subject}.
+Understanding this topic helps students develop knowledge,
+confidence and practical skills.
+</p>
+
+<h3>Learning Objectives</h3>
+
+<p>After studying this topic, students should be able to:</p>
+
+<ol>
+<li>Explain the meaning of ${topic}.</li>
+<li>Identify its important features.</li>
+<li>Describe its applications.</li>
+<li>Give practical examples.</li>
+<li>Answer examination questions about the topic.</li>
+</ol>
+
+<h3>Detailed Explanation</h3>
+
+<p>
+${topic} is studied to help learners understand the principles,
+ideas and information associated with this subject.
+It is important to understand the basic concepts before
+moving to more advanced areas.
+</p>
+
+<p>
+Students should study the definitions, characteristics,
+examples and applications of this topic carefully.
+They should also practise answering questions to improve
+their understanding.
+</p>
+
+<h3>Practical Applications</h3>
+
+<p>
+The knowledge gained from ${topic} can be applied in
+school, everyday activities, the workplace and society.
+</p>
+
+<h3>Revision</h3>
+
+<p>
+Before taking the examination, review the definitions,
+main ideas, examples and applications discussed above.
+</p>
+`;
+
+}
+
+function mathLesson(topic) {
+
+let lessons = {
+
+"Whole Numbers": `
+<h3>Meaning of Whole Numbers</h3>
+
+<p>
+Whole numbers are numbers that begin from zero and continue
+without fractions or decimal parts.
+</p>
+
+<p>Examples: 0, 1, 2, 3, 4, 5, 100 and 500.</p>
+
+<h3>Properties of Whole Numbers</h3>
+
+<ul>
+<li>They do not contain fractions.</li>
+<li>They do not contain decimal parts.</li>
+<li>Zero is a whole number.</li>
+<li>They are used for counting.</li>
+</ul>
+
+<h3>Worked Example 1</h3>
+
+<p>Arrange these numbers in ascending order:</p>
+
+<p>45, 12, 89, 3, 25.</p>
+
+<p><strong>Solution:</strong></p>
+
+<p>3, 12, 25, 45, 89.</p>
+
+<h3>Worked Example 2</h3>
+
+<p>Find the sum of 245, 132 and 318.</p>
+
+<p>245 + 132 = 377</p>
+<p>377 + 318 = 695</p>
+
+<p><strong>Answer = 695</strong></p>
+
+<h3>Importance</h3>
+
+<p>
+Whole numbers are useful when counting money, books,
+students, objects and other items.
+</p>
+
+<h3>Practice</h3>
+
+<ol>
+<li>Write five whole numbers.</li>
+<li>What is the smallest whole number?</li>
+<li>Arrange 19, 5, 33 and 12 in ascending order.</li>
+<li>Calculate 345 + 256.</li>
+</ol>
+`,
+
+"Addition": `
+<h3>Meaning of Addition</h3>
+
+<p>
+Addition is the mathematical operation of combining two
+or more numbers to obtain a total.
+The symbol used for addition is (+).
+</p>
+
+<h3>Example 1</h3>
+
+<p>Calculate 245 + 378.</p>
+
+<p>245 + 378 = 623.</p>
+
+<h3>Example 2: Addition with Carrying</h3>
+
+<p>Calculate 568 + 275.</p>
+
+<p>Ones: 8 + 5 = 13. Write 3 and carry 1.</p>
+
+<p>Tens: 6 + 7 + 1 = 14. Write 4 and carry 1.</p>
+
+<p>Hundreds: 5 + 2 + 1 = 8.</p>
+
+<p><strong>Answer = 843.</strong></p>
+
+<h3>Properties of Addition</h3>
+
+<ul>
+<li>Commutative property: 4 + 5 = 5 + 4.</li>
+<li>Associative property: (2 + 3) + 4 = 2 + (3 + 4).</li>
+<li>Identity property: Adding zero does not change a number.</li>
+</ul>
+
+<h3>Real-Life Application</h3>
+
+<p>
+If a student has ₦2,500 and receives another ₦3,500,
+the total money becomes ₦6,000.
+</p>
+
+<h3>Practice Questions</h3>
+
+<ol>
+<li>Calculate 345 + 678.</li>
+<li>Find 1,245 + 2,567.</li>
+<li>Add 3,456, 2,345 and 1,234.</li>
+</ol>
+`,
+
+"Subtraction": `
+<h3>Meaning of Subtraction</h3>
+
+<p>
+Subtraction is the process of taking one number away
+from another number. Its symbol is (-).
+</p>
+
+<h3>Worked Example</h3>
+
+<p>Calculate 853 - 427.</p>
+
+<p>853 - 427 = 426.</p>
+
+<h3>Subtraction with Borrowing</h3>
+
+<p>When the upper digit is smaller than the lower digit,
+borrow from the next column.</p>
+
+<p>For example: 502 - 278.</p>
+
+<p>502 - 278 = 224.</p>
+
+<h3>Real-Life Application</h3>
+
+<p>
+If you have ₦10,000 and spend ₦3,500,
+your remaining money is:
+</p>
+
+<p>₦10,000 - ₦3,500 = ₦6,500.</p>
+
+<h3>Practice</h3>
+
+<ol>
+<li>Calculate 765 - 342.</li>
+<li>Find 1,000 - 458.</li>
+<li>Subtract 2,345 from 5,000.</li>
+</ol>
+`,
+
+"Multiplication": `
+<h3>Meaning of Multiplication</h3>
+
+<p>
+Multiplication is repeated addition.
+The multiplication symbol is (×).
+</p>
+
+<h3>Example</h3>
+
+<p>4 × 3 means 4 added three times.</p>
+
+<p>4 + 4 + 4 = 12.</p>
+
+<h3>Long Multiplication</h3>
+
+<p>Calculate 24 × 13.</p>
+
+<p>24 × 3 = 72.</p>
+
+<p>24 × 10 = 240.</p>
+
+<p>72 + 240 = 312.</p>
+
+<p><strong>Answer = 312.</strong></p>
+
+<h3>Practice</h3>
+
+<ol>
+<li>Calculate 25 × 12.</li>
+<li>Find 45 × 16.</li>
+<li>Calculate 125 × 24.</li>
+</ol>
+`,
+
+"Division": `
+<h3>Meaning of Division</h3>
+
+<p>
+Division is the process of sharing a quantity into
+equal groups.
+The symbol is (÷).
+</p>
+
+<h3>Example</h3>
+
+<p>48 ÷ 6 = 8.</p>
+
+<p>This means 48 shared equally among 6 groups
+gives 8 in each group.</p>
+
+<h3>Long Division</h3>
+
+<p>Calculate 144 ÷ 12.</p>
+
+<p>12 goes into 14 once, leaving 2.</p>
+
+<p>Bring down 4 to make 24.</p>
+
+<p>12 goes into 24 twice.</p>
+
+<p><strong>Answer = 12.</strong></p>
+
+<h3>Practice</h3>
+
+<ol>
+<li>Calculate 84 ÷ 7.</li>
+<li>Find 144 ÷ 12.</li>
+<li>Calculate 625 ÷ 25.</li>
+</ol>
+`,
+
+"Fractions": `
+<h3>Meaning of Fractions</h3>
+
+<p>
+A fraction represents part of a whole.
+It has a numerator and denominator.
+</p>
+
+<p>Example: 3/4.</p>
+
+<p>3 is the numerator and 4 is the denominator.</p>
+
+<h3>Types of Fractions</h3>
+
+<ul>
+<li>Proper fractions: 2/5.</li>
+<li>Improper fractions: 7/4.</li>
+<li>Mixed fractions: 1 3/4.</li>
+</ul>
+
+<h3>Addition of Fractions</h3>
+
+<p>Calculate 1/4 + 2/4.</p>
+
+<p>Since the denominators are equal:</p>
+
+<p>(1 + 2)/4 = 3/4.</p>
+
+<h3>Different Denominators</h3>
+
+<p>Calculate 1/2 + 1/4.</p>
+
+<p>Find the common denominator, which is 4.</p>
+
+<p>1/2 = 2/4.</p>
+
+<p>2/4 + 1/4 = 3/4.</p>
+
+<h3>Practice</h3>
+
+<ol>
+<li>Add 2/5 + 1/5.</li>
+<li>Calculate 1/3 + 1/6.</li>
+<li>Subtract 1/4 from 3/4.</li>
+</ol>
+`,
+
+"Percentages": `
+<h3>Meaning of Percentage</h3>
+
+<p>
+Percentage means a number expressed as a fraction
+of 100. Its symbol is %.
+</p>
+
+<h3>Formula</h3>
+
+<p>Percentage = (Part / Whole) × 100.</p>
+
+<h3>Worked Example</h3>
+
+<p>Find 20% of 500.</p>
+
+<p>20/100 × 500 = 100.</p>
+
+<p><strong>Answer = 100.</strong></p>
+
+<h3>Example 2</h3>
+
+<p>A student scores 45 marks out of 60.</p>
+
+<p>Percentage = (45/60) × 100.</p>
+
+<p>= 75%.</p>
+
+<h3>Practice</h3>
+
+<ol>
+<li>Find 15% of 800.</li>
+<li>Calculate 25% of 1,200.</li>
+<li>Find the percentage of 36 out of 90.</li>
+</ol>
+`,
+
+"Simple Interest": `
+<h3>Meaning of Simple Interest</h3>
+
+<p>
+Simple interest is interest calculated only on the
+original amount of money borrowed or invested.
+</p>
+
+<h3>Formula</h3>
+
+<p><strong>SI = (P × R × T) / 100</strong></p>
+
+<p>Where:</p>
+
+<ul>
+<li>P = Principal.</li>
+<li>R = Interest rate per year.</li>
+<li>T = Time in years.</li>
+<li>SI = Simple Interest.</li>
+</ul>
+
+<h3>Worked Example</h3>
+
+<p>
+Calculate the simple interest on ₦50,000 at 10%
+per annum for 2 years.
+</p>
+
+<p>SI = (50,000 × 10 × 2) / 100.</p>
+
+<p>SI = 1,000,000 / 100.</p>
+
+<p><strong>SI = ₦10,000.</strong></p>
+
+<h3>Total Amount</h3>
+
+<p>Amount = Principal + Interest.</p>
+
+<p>₦50,000 + ₦10,000 = ₦60,000.</p>
+
+<h3>Practice</h3>
+
+<ol>
+<li>Find the simple interest on ₦20,000 at 5% for 3 years.</li>
+<li>Calculate the interest on ₦100,000 at 8% for 2 years.</li>
+</ol>
+`,
+
+"Algebra": `
+<h3>Meaning of Algebra</h3>
+
+<p>
+Algebra is a branch of mathematics that uses letters
+and symbols to represent unknown numbers.
+</p>
+
+<h3>Example</h3>
+
+<p>If x + 5 = 12, find x.</p>
+
+<p>x + 5 = 12.</p>
+
+<p>Subtract 5 from both sides.</p>
+
+<p>x = 12 - 5.</p>
+
+<p><strong>x = 7.</strong></p>
+
+<h3>Another Example</h3>
+
+<p>Solve 3x = 21.</p>
+
+<p>Divide both sides by 3.</p>
+
+<p>x = 21/3.</p>
+
+<p><strong>x = 7.</strong></p>
+
+<h3>Practice</h3>
+
+<ol>
+<li>Solve x + 8 = 15.</li>
+<li>Find x if 4x = 32.</li>
+<li>Solve 2x + 4 = 14.</li>
+</ol>
+`
+
+};
+
+return lessons[topic] || `
+<h3>${topic}</h3>
+
+<p>
+This mathematics topic introduces important mathematical
+concepts, principles and methods.
+</p>
+
+<p>
+Study the definitions, formulas, worked examples and
+practice questions carefully. Apply each method step by
+step before attempting the examination.
+</p>
+
+<h3>Revision</h3>
+<p>Review the key formulas and solve related problems.</p>
+`;
+
+}
+
+function getQuestions(subject,topic) {
+
+if(subject === "Mathematics") {
+
+let bank = {
+
+"Whole Numbers": [
+["Which of these is a whole number?",["-2","0","1/2","2.5"],1],
+["What is 245 + 132?",["367","377","387","397"],1],
+["What is the smallest whole number?",["-1","1","0","10"],2],
+["Arrange 8, 3, 12 in ascending order.",["8,3,12","3,8,12","12,8,3","3,12,8"],1],
+["What is 500 - 250?",["200","250","300","350"],1]
+],
+
+"Addition": [
+["Calculate 245 + 378.",["613","623","633","643"],1],
+["Find 568 + 275.",["833","843","853","863"],1],
+["Calculate 1,245 + 2,567.",["3,712","3,812","3,912","3,612"],1],
+["What is 345 + 678?",["1,013","1,023","1,033","1,043"],1],
+["Add 125 + 125.",["200","225","250","275"],2]
+],
+
+"Subtraction": [
+["Calculate 853 - 427.",["416","426","436","446"],1],
+["Find 1,000 - 458.",["532","542","552","562"],1],
+["Calculate 500 - 275.",["215","225","235","245"],1],
+["What is 900 - 450?",["400","450","500","550"],1],
+["Find 765 - 342.",["413","423","433","443"],1]
+],
+
+"Multiplication": [
+["Calculate 24 × 13.",["302","312","322","332"],1],
+["What is 12 × 12?",["124","134","144","154"],2],
+["Calculate 25 × 8.",["180","190","200","210"],2],
+["Find 15 × 6.",["80","85","90","95"],2],
+["Calculate 45 × 10.",["400","450","500","550"],1]
+],
+
+"Division": [
+["Calculate 144 ÷ 12.",["10","11","12","13"],2],
+["Find 84 ÷ 7.",["10","11","12","13"],2],
+["What is 100 ÷ 4?",["20","25","30","35"],1],
+["Calculate 625 ÷ 25.",["20","25","30","35"],1],
+["Find 81 ÷ 9.",["7","8","9","10"],2]
+],
+
+"Fractions": [
+["What is the numerator in 3/4?",["3","4","7","1"],0],
+["Calculate 1/2 + 1/4.",["1/4","2/4","3/4","4/4"],2],
+["What is 2/5 + 1/5?",["1/5","2/5","3/5","4/5"],2],
+["Which is an improper fraction?",["1/4","2/3","7/4","1/2"],2],
+["What is 3/4 - 1/4?",["1/4","2/4","3/4","4/4"],1]
+],
+
+"Percentages": [
+["Find 20% of 500.",["50","100","150","200"],1],
+["What is 50% of 200?",["50","75","100","150"],2],
+["Find 25% of 800.",["100","150","200","250"],2],
+["Convert 50% to a fraction.",["1/2","1/3","1/4","2/3"],0],
+["What percentage is 25 out of 100?",["15%","20%","25%","30%"],2]
+],
+
+"Simple Interest": [
+["What is the formula for simple interest?",["PRT/100","P+R+T","PR/T","PT/R"],0],
+["Calculate interest on ₦50,000 at 10% for 2 years.",["₦5,000","₦10,000","₦15,000","₦20,000"],1],
+["What does P represent?",["Profit","Principal","Percentage","Payment"],1],
+["What is 10% of ₦1,000?",["₦10","₦50","₦100","₦200"],2],
+["Simple interest is calculated on what?",["Interest only","Original principal","Total amount","Profit"],1]
+],
+
+"Algebra": [
+["Solve x + 5 = 12.",["5","6","7","8"],2],
+["Find x if 3x = 21.",["5","6","7","8"],2],
+["Solve x - 4 = 10.",["12","13","14","15"],2],
+["If 2x = 16, what is x?",["6","7","8","9"],2],
+["Solve x + 8 = 15.",["5","6","7","8"],2]
+]
+
+};
+
+return bank[topic] || [
+
+["What is the main purpose of studying mathematics?",["Problem solving","Sleeping","Guessing","Avoiding numbers"],0],
+["Which symbol represents addition?",["+","-","÷","×"],0],
+["Which of these is a number?",["Apple","Seven","Chair","Table"],1],
+["What is 5 × 5?",["10","15","20","25"],3],
+["What is 100 ÷ 10?",["5","10","20","50"],1]
+
+];
+
+}
+
+return [
+
+["What is the correct meaning of "+topic+"?",["A subject concept","A type of food","A musical instrument","A vehicle"],0],
+["Why is "+topic+" important?",["It develops knowledge","It wastes time","It prevents learning","It has no purpose"],0],
+["Which is the best way to learn a topic?",["Study and practise","Ignore it","Guess everything","Avoid reading"],0],
+["What should students do after reading a lesson?",["Practise questions","Forget it","Stop learning","Avoid revision"],0],
+["What is a learning objective?",["A learning goal","A type of chair","A school building","A computer cable"],0]
+
+];
+
+}
+
+function startExam() {
+
+currentQuestions = getQuestions(currentSubject,currentTopic);
+
+document.getElementById("examTitle").innerText =
+currentSubject + " - " + currentTopic + " Examination";
+
+let form = document.getElementById("examForm");
+
+form.innerHTML = "";
+
+currentQuestions.forEach((q,i) => {
+
+let html = `
+<div class="question">
+<strong>${i+1}. ${q[0]}</strong>
+`;
+
+q[1].forEach((option,j) => {
+
+html += `
+<label>
+<input type="radio" name="q${i}" value="${j}" required>
+${option}
+</label>
+`;
+
+});
+
+html += `</div>`;
+
+form.innerHTML += html;
+
+});
+
+document.getElementById("examResult").innerHTML = "";
+
+showPage("examination");
+
+}
+
+function submitExam() {
+
+let score = 0;
+
+for(let i=0;i<currentQuestions.length;i++) {
+
+let answer = document.querySelector(
+'input[name="q'+i+'"]:checked'
+);
+
+if(!answer) {
+alert("Please answer all questions.");
+return;
+}
+
+if(Number(answer.value) === currentQuestions[i][2]) {
+score++;
+}
+
+}
+
+let total = currentQuestions.length;
+
+let percentage = Math.round(score/total*100);
+
+let passed = percentage >= 50;
+
+let key = currentSubject + "|" + currentTopic;
+
+if(passed && !completed.includes(key)) {
+completed.push(key);
+}
+
+results.push({
+subject:currentSubject,
+topic:currentTopic,
+score:score,
+total:total,
+percentage:percentage,
+passed:passed,
+date:new Date().toLocaleDateString()
+});
+
+localStorage.setItem("completed",JSON.stringify(completed));
+
+localStorage.setItem("results",JSON.stringify(results));
+
+document.getElementById("examResult").innerHTML = `
+
+<div class="card">
+
+<h2>Examination Result</h2>
+
+<h1>${score} / ${total}</h1>
+
+<h2>${percentage}%</h2>
+
+<h3>${passed ? "CONGRATULATIONS! YOU PASSED." : "YOU DID NOT PASS. PLEASE STUDY AGAIN."}</h3>
+
+<p>Pass mark: 50%</p>
+
+<button class="action" onclick="startExam()">RETAKE EXAMINATION</button>
+
+<button class="action" onclick="backToTopics()">NEXT TOPIC</button>
+
+</div>
+
+`;
+
+updateDashboard();
+
+}
+
+function backToTopics() {
+
+openSubject(currentSubject);
+
+}
+
+function backToLesson() {
+
+openLesson(currentTopic);
+
+}
+
+function updateDashboard() {
+
+if(!student) return;
+
+document.getElementById("studentDetails").innerHTML =
+"Name: " + student.name + "<br>Student ID: " + student.id;
+
+document.getElementById("completedCount").innerText =
+completed.length;
+
+let history = document.getElementById("resultHistory");
+
+history.innerHTML = "";
+
+results.slice().reverse().forEach(r => {
+
+history.innerHTML += `
+<div class="topic">
+<strong>${r.subject}</strong><br>
+Topic: ${r.topic}<br>
+Score: ${r.score}/${r.total}<br>
+Percentage: ${r.percentage}%<br>
+Result: ${r.passed ? "PASSED" : "FAILED"}<br>
+Date: ${r.date}
+</div>
+`;
+
+});
+
+}
+
+loadSubjects();
+
+updateDashboard();
+
+</script>
+
+</body>
+</html> 
